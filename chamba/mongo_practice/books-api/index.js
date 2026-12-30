@@ -49,8 +49,14 @@ app.get("/books", async (req, res) =>{
 app.post("/books", async (req, res) =>{
     try{
         const data = req.body;
-        await books.insertOne(data);
-        res.status(201).json({message: "Success adding data to books collection"});
+        if(data.title){
+            await books.insertOne(data);
+            res.status(201).json({message: "Success adding data to books collection"});
+        }
+        else{
+            res.status(400).json({message: "Missing title for the book"});
+        }
+        
     }
     catch(error){
         console.error(error);
@@ -62,13 +68,24 @@ app.post("/books", async (req, res) =>{
 app.patch("/books/:id", async (req, res) =>{
     try{
         const id = req.params.id;
-        const data = req.body;
-        let result = await books.updateOne({_id: new ObjectId(id)}, { $set: data});
-        if(result.matchedCount === 0){
-            res.status(404).json({ message: "Element in collection books not found"});
+        if(ObjectId.isValid(id)){
+            const data = req.body;
+            if(Object.keys(req.body).length !== 0){
+                let result = await books.updateOne({_id: new ObjectId(id)}, { $set: data});
+                if(result.matchedCount === 0){
+                    res.status(404).json({ message: "Element in collection books not found"});
+                }
+                else{
+                    res.status(200).json({ message: "Success updating element from books"});
+                }
+            }
+            else{
+                res.status(400).json({message: "Nothing to update"});
+            }
+                
         }
         else{
-            res.status(200).json({ message: "Success updating element from books"});
+            res.status(400).json({message: "Not a valid id for update"});
         }
     }
     catch(error){
@@ -81,12 +98,17 @@ app.patch("/books/:id", async (req, res) =>{
 app.delete("/books/:id", async (req, res) =>{
     try{
         const id = req.params.id;
-        let result = await books.deleteOne({_id: new ObjectId(id)});
-        if(result.deletedCount === 0){
-            res.status(404).json({ message: "Element in collection books not found"});
+        if(ObjectId.isValid(id)){
+            let result = await books.deleteOne({_id: new ObjectId(id)});
+            if(result.deletedCount === 0){
+                res.status(404).json({ message: "Element in collection books not found"});
+            }
+            else{
+                res.status(200).json({ message: "Success deleting element from books"});
+            }
         }
         else{
-            res.status(200).json({ message: "Success deleting element from books"});
+            res.status(400).json({message: "Not a valid id for deletion"});
         }
     }
     catch(error){
