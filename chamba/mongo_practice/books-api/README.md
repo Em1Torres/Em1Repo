@@ -76,8 +76,8 @@ curl "localhost:3000/books?available=true"
 curl -X POST localhost:3000/books -H "Content-Type: application/json" \
   -d '{"title":"Hyperion","author":"Simmons","year":1989,"pages":482,"tags":["scifi"],"available":true}'
 
-# 4. Store the id of the first book in a variable
-ID=$(curl -s localhost:3000/books | grep -o '"_id":"[^"]*"' | head -1 | cut -d'"' -f4)
+# 4. Store the id of the last book (the Hyperion we just added) in a variable
+ID=$(curl -s localhost:3000/books | grep -o '"_id":"[^"]*"' | tail -1 | cut -d'"' -f4)
 echo $ID
 
 # 5. Update that book
@@ -90,7 +90,7 @@ curl -i -X PATCH  localhost:3000/books/$ID -H "Content-Type: application/json" -
 curl -i -X DELETE localhost:3000/books/abc                                                            # 400 invalid id
 curl -i -X PATCH  localhost:3000/books/000000000000000000000000 -H "Content-Type: application/json" -d '{"x":1}'   # 404 not found
 
-# 7. Delete that book
+# 7. Delete that book (the one we added, so the sample data stays intact)
 curl -X DELETE localhost:3000/books/$ID
 ```
 
